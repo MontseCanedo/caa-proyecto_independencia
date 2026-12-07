@@ -28,7 +28,7 @@ class CaaApplication {
   private keyboardEl = document.getElementById('keyboard-container')!;
   private setupModalEl = document.getElementById('setup-modal')!;
   private editorModalEl = document.getElementById('editor-modal')!;
-  private addBoardlEl = document.getElementById('add-modal')!;
+  //private addBoardlEl = document.getElementById('add-modal')!;
 
   private setupModal!: SetupModal;
   private keyboardView!: KeyboardView;
