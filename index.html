@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#111317" />
+    <meta name="apple-mobile-web-app-title" content="CAA Switch" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <title>CAA Español - Switch</title>
+</head>
+
+<body>
+    <header class="top-bar">
+        <div id="sentence-bar" class="sentence-display" aria-live="polite"></div>
+        <div class="toolbar-buttons">
+            <button type="button" id="btn-mode-settings" class="tool-btn" title="Configurar Switches">⚙️
+                Switches</button>
+            <button type="button" id="btn-edit-board" class="tool-btn" title="Editar Tablero">✏️ Editar</button>
+            <button type="button" id="btn-add-board" class="tool-btn" title="Agregar Tablero">Agregar Tablero</button>
+        </div>
+    </header>
+
+    <main id="board-grid" class="board-grid"></main>
+    <section id="keyboard-container" class="keyboard-container hidden"></section>
+
+    <div id="setup-modal" class="modal-overlay"></div>
+    <div id="editor-modal" class="modal-overlay hidden"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>
