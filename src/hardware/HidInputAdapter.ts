@@ -1,5 +1,5 @@
-import { InputConfig } from '../core/models/InputConfig.ts';
-import { ScannerEngine } from '../core/scanning/ScannerEngine.ts';
+import { InputConfig } from "../core/models/InputConfig.ts";
+import { ScannerEngine } from "../core/scanning/ScannerEngine.ts";
 
 export class HidInputAdapter {
   private engine: ScannerEngine;
@@ -22,17 +22,17 @@ export class HidInputAdapter {
   }
 
   private bindEvents(): void {
-    window.addEventListener('keydown', this.handleKeyDown, { passive: false });
+    window.addEventListener("keydown", this.handleKeyDown, { passive: false });
   }
 
   public destroy(): void {
-    window.removeEventListener('keydown', this.handleKeyDown);
+    window.removeEventListener("keydown", this.handleKeyDown);
   }
 
   private isTypingInFormField(target: EventTarget | null): boolean {
     if (!(target instanceof HTMLElement)) return false;
     const tag = target.tagName.toLowerCase();
-    return tag === 'input' || tag === 'textarea' || target.isContentEditable;
+    return tag === "input" || tag === "textarea" || target.isContentEditable;
   }
 
   private canTrigger(code: string): boolean {
@@ -56,16 +56,21 @@ export class HidInputAdapter {
       return;
     }
 
+    // Dentro de handleKeyDown en src/hardware/HidInputAdapter.ts:
     const { primaryKey, secondaryKey } = this.config.keyMapping;
 
     if (event.code === primaryKey) {
-      if (!this.canTrigger(event.code)) return;
+      if (!this.canTrigger("PRIMARY")) return;
       event.preventDefault();
       this.engine.handlePrimarySwitch();
     } else if (event.code === secondaryKey) {
-      if (!this.canTrigger(event.code)) return;
+      if (!this.canTrigger("SECONDARY")) return;
       event.preventDefault();
       this.engine.handleSecondarySwitch();
+    } else if (event.code === "Tab") {
+      if (!this.canTrigger("TAB_ROW")) return;
+      event.preventDefault();
+      window.dispatchEvent(new CustomEvent("caa:skip-to-next-row"));
     }
   };
 }

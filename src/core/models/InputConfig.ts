@@ -1,6 +1,6 @@
-export type SwitchMode = 'ONE_SWITCH_AUTO' | 'TWO_SWITCH_STEP';
+export type SwitchMode = "ONE_SWITCH_AUTO" | "TWO_SWITCH_STEP";
 
-export type ScanStrategyType = 'LINEAR' | 'ROW_COLUMN';
+export type ScanStrategyType = "LINEAR" | "ROW_COLUMN";
 
 export interface SwitchKeyMapping {
   /** Tecla enviada por Switch 1 (en 1-switch: seleccionar; en 2-switches: avanzar) */
@@ -24,14 +24,14 @@ export interface InputConfig {
 }
 
 export const DEFAULT_INPUT_CONFIG: InputConfig = {
-  mode: 'TWO_SWITCH_STEP',
-  strategy: 'LINEAR',
+  mode: "TWO_SWITCH_STEP",
+  strategy: "LINEAR",
   scanIntervalMs: 1300,
   cycleDelayMs: 400,
   debounceMs: 180,
   auditoryScanning: true,
   keyMapping: {
-    primaryKey: 'Space',
-    secondaryKey: 'Enter',
+    primaryKey: "Space",
+    secondaryKey: "Enter",
   },
 };

@@ -1,4 +1,4 @@
-import { InputConfig } from '../models/InputConfig.ts';
+import { InputConfig } from "../models/InputConfig.ts";
 
 export interface ScannableItem {
   id: string;
@@ -7,9 +7,9 @@ export interface ScannableItem {
 }
 
 export type ScannerEventType =
-  | 'FOCUS_CHANGED'
-  | 'ITEM_SELECTED'
-  | 'STATE_CHANGED';
+  | "FOCUS_CHANGED"
+  | "ITEM_SELECTED"
+  | "STATE_CHANGED";
 
 export interface ScannerEvents {
   FOCUS_CHANGED: (index: number, item: ScannableItem | null) => void;
@@ -33,12 +33,18 @@ export class ScannerEngine {
     this.config = config;
   }
 
-  public on<K extends ScannerEventType>(event: K, callback: ScannerEvents[K]): () => void {
+  public on<K extends ScannerEventType>(
+    event: K,
+    callback: ScannerEvents[K],
+  ): () => void {
     this.listeners[event].add(callback);
     return () => this.listeners[event].delete(callback);
   }
 
-  private emit<K extends ScannerEventType>(event: K, ...args: Parameters<ScannerEvents[K]>): void {
+  private emit<K extends ScannerEventType>(
+    event: K,
+    ...args: Parameters<ScannerEvents[K]>
+  ): void {
     this.listeners[event].forEach((cb) => {
       (cb as (...a: unknown[]) => void)(...args);
     });
@@ -59,7 +65,7 @@ export class ScannerEngine {
       this.currentIndex = 0;
     }
     this.emitFocus();
-    if (this.config.mode === 'ONE_SWITCH_AUTO' && this.isRunning) {
+    if (this.config.mode === "ONE_SWITCH_AUTO" && this.isRunning) {
       this.restartAutoTimer();
     }
   }
@@ -67,10 +73,10 @@ export class ScannerEngine {
   public start(): void {
     if (this.items.length === 0) return;
     this.isRunning = true;
-    this.emit('STATE_CHANGED', true);
+    this.emit("STATE_CHANGED", true);
     this.emitFocus();
 
-    if (this.config.mode === 'ONE_SWITCH_AUTO') {
+    if (this.config.mode === "ONE_SWITCH_AUTO") {
       this.restartAutoTimer();
     }
   }
@@ -79,7 +85,7 @@ export class ScannerEngine {
     this.clearTimer();
     if (this.isRunning) {
       this.isRunning = false;
-      this.emit('STATE_CHANGED', false);
+      this.emit("STATE_CHANGED", false);
     }
   }
 
@@ -89,7 +95,8 @@ export class ScannerEngine {
 
   public setFocusIndex(index: number): void {
     if (this.items.length === 0) return;
-    this.currentIndex = ((index % this.items.length) + this.items.length) % this.items.length;
+    this.currentIndex =
+      ((index % this.items.length) + this.items.length) % this.items.length;
     this.emitFocus();
   }
 
@@ -110,10 +117,10 @@ export class ScannerEngine {
     const item = this.items[this.currentIndex];
     if (!item) return;
 
-    this.emit('ITEM_SELECTED', this.currentIndex, item);
+    this.emit("ITEM_SELECTED", this.currentIndex, item);
 
     // En modo 1 switch, reiniciamos el ciclo tras una selección
-    if (this.config.mode === 'ONE_SWITCH_AUTO' && this.isRunning) {
+    if (this.config.mode === "ONE_SWITCH_AUTO" && this.isRunning) {
       this.restartAutoTimer();
     }
   }
@@ -125,7 +132,7 @@ export class ScannerEngine {
       return;
     }
 
-    if (this.config.mode === 'ONE_SWITCH_AUTO') {
+    if (this.config.mode === "ONE_SWITCH_AUTO") {
       this.selectCurrent();
     } else {
       this.stepNext();
@@ -143,7 +150,11 @@ export class ScannerEngine {
 
   private restartAutoTimer(): void {
     this.clearTimer();
-    if (this.config.mode !== 'ONE_SWITCH_AUTO' || !this.isRunning || this.items.length === 0) {
+    if (
+      this.config.mode !== "ONE_SWITCH_AUTO" ||
+      !this.isRunning ||
+      this.items.length === 0
+    ) {
       return;
     }
 
@@ -161,6 +172,6 @@ export class ScannerEngine {
 
   private emitFocus(): void {
     const item = this.items[this.currentIndex] ?? null;
-    this.emit('FOCUS_CHANGED', this.currentIndex, item);
+    this.emit("FOCUS_CHANGED", this.currentIndex, item);
   }
 }

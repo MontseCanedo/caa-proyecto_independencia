@@ -1,21 +1,21 @@
 export type CellActionType =
-  | 'APPEND_TEXT'
-  | 'SPEAK_IMMEDIATE'
-  | 'NAVIGATE_BOARD'
-  | 'OPEN_KEYBOARD'
-  | 'SPEAK_SENTENCE'
-  | 'CLEAR_SENTENCE'
-  | 'BACKSPACE_WORD';
+  | "APPEND_TEXT"
+  | "SPEAK_IMMEDIATE"
+  | "NAVIGATE_BOARD"
+  | "OPEN_KEYBOARD"
+  | "SPEAK_SENTENCE"
+  | "CLEAR_SENTENCE"
+  | "BACKSPACE_WORD";
 
 /** Clave de color inspirada en Fitzgerald para categorías gramaticales */
 export type FitzgeraldCategory =
-  | 'pronoun'
-  | 'verb'
-  | 'noun'
-  | 'adjective'
-  | 'social'
-  | 'action'
-  | 'default';
+  | "pronoun"
+  | "verb"
+  | "noun"
+  | "adjective"
+  | "social"
+  | "action"
+  | "default";
 
 export interface BoardCell {
   id: string;

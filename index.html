@@ -17,10 +17,21 @@
     <header class="top-bar">
         <div id="sentence-bar" class="sentence-display" aria-live="polite"></div>
         <div class="toolbar-buttons">
+            <label class="theme-switch-control" title="Cambiar entre tema Day y Night">
+                <span id="theme-switch-label" class="theme-switch-label">Day</span>
+                <input type="checkbox" id="theme-toggle" class="theme-switch-input"
+                    aria-label="Alternar modo Day y Night" />
+                <span class="theme-switch-slider" aria-hidden="true"></span>
+            </label>
+            <button type="button" id="btn-export-boards" class="tool-btn" title="Exportar tableros a JSON">Exportar
+                Tablero</button>
+            <button type="button" id="btn-import-boards" class="tool-btn" title="Importar tableros desde JSON">Importar
+                Tablero</button>
+            <input type="file" id="input-import-json" accept=".json,application/json" class="hidden" />
+            <button type="button" id="btn-add-board" class="tool-btn" title="Agregar Tablero">Agregar Tablero</button>
             <button type="button" id="btn-mode-settings" class="tool-btn" title="Configurar Switches">⚙️
                 Switches</button>
             <button type="button" id="btn-edit-board" class="tool-btn" title="Editar Tablero">✏️ Editar</button>
-            <button type="button" id="btn-add-board" class="tool-btn" title="Agregar Tablero">Agregar Tablero</button>
         </div>
     </header>
 
