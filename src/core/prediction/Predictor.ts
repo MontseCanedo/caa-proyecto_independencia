@@ -1,4 +1,4 @@
-import { Trie } from './Trie.ts';
+import { Trie } from "./Trie.ts";
 
 export interface PredictionSnapshot {
   learnedWords: Record<string, number>;
@@ -6,26 +6,90 @@ export interface PredictionSnapshot {
 }
 
 const CORE_SPANISH_WORDS: Array<[string, number]> = [
-  ['yo', 120], ['tú', 85], ['él', 60], ['ella', 60], ['nosotros', 55],
-  ['quiero', 115], ['necesito', 110], ['estoy', 105], ['tengo', 100], ['puedo', 95],
-  ['voy', 90], ['dame', 85], ['ayuda', 110], ['agua', 105], ['comer', 90],
-  ['beber', 75], ['ir', 85], ['ver', 70], ['hacer', 75], ['decir', 65],
-  ['sí', 120], ['no', 120], ['hola', 95], ['adiós', 80], ['gracias', 105],
-  ['por favor', 100], ['bien', 95], ['mal', 80], ['feliz', 85], ['triste', 80],
-  ['cansado', 85], ['cansada', 85], ['dolor', 95], ['baño', 100], ['casa', 90],
-  ['mamá', 100], ['papá', 100], ['hoy', 85], ['ahora', 90], ['más', 85],
-  ['mucho', 80], ['poco', 70], ['qué', 90], ['cómo', 80], ['dónde', 80],
-  ['cuándo', 70], ['por qué', 75], ['porque', 70], ['con', 75], ['para', 80],
-  ['en', 75], ['de', 75], ['a', 75], ['el', 75], ['la', 75], ['los', 70], ['las', 70],
-  ['un', 70], ['una', 70], ['mi', 85], ['tu', 70], ['algo', 70], ['todo', 75],
-  ['nada', 70], ['espera', 80], ['listo', 75], ['lista', 75], ['frío', 75], ['calor', 75],
+  ["yo", 120],
+  ["tú", 85],
+  ["él", 60],
+  ["ella", 60],
+  ["nosotros", 55],
+  ["quiero", 115],
+  ["necesito", 110],
+  ["estoy", 105],
+  ["tengo", 100],
+  ["puedo", 95],
+  ["voy", 90],
+  ["dame", 85],
+  ["ayuda", 110],
+  ["agua", 105],
+  ["comer", 90],
+  ["beber", 75],
+  ["ir", 85],
+  ["ver", 70],
+  ["hacer", 75],
+  ["decir", 65],
+  ["sí", 120],
+  ["no", 120],
+  ["hola", 95],
+  ["adiós", 80],
+  ["gracias", 105],
+  ["por favor", 100],
+  ["bien", 95],
+  ["mal", 80],
+  ["feliz", 85],
+  ["triste", 80],
+  ["cansado", 85],
+  ["cansada", 85],
+  ["dolor", 95],
+  ["baño", 100],
+  ["casa", 90],
+  ["mamá", 100],
+  ["papá", 100],
+  ["hoy", 85],
+  ["ahora", 90],
+  ["más", 85],
+  ["mucho", 80],
+  ["poco", 70],
+  ["qué", 90],
+  ["cómo", 80],
+  ["dónde", 80],
+  ["cuándo", 70],
+  ["por qué", 75],
+  ["porque", 70],
+  ["con", 75],
+  ["para", 80],
+  ["en", 75],
+  ["de", 75],
+  ["a", 75],
+  ["el", 75],
+  ["la", 75],
+  ["los", 70],
+  ["las", 70],
+  ["un", 70],
+  ["una", 70],
+  ["mi", 85],
+  ["tu", 70],
+  ["algo", 70],
+  ["todo", 75],
+  ["nada", 70],
+  ["espera", 80],
+  ["listo", 75],
+  ["lista", 75],
+  ["frío", 75],
+  ["calor", 75],
 ];
 
 const SEED_BIGRAMS: Record<string, Record<string, number>> = {
   yo: { quiero: 25, necesito: 22, estoy: 20, tengo: 18, puedo: 16, voy: 15 },
   quiero: { agua: 20, ir: 18, comer: 18, ver: 14, ayuda: 15, descansar: 12 },
   necesito: { ayuda: 25, ir: 20, agua: 18, descanso: 14, hablar: 12 },
-  estoy: { bien: 22, cansado: 16, cansada: 16, feliz: 15, triste: 14, listo: 12, lista: 12 },
+  estoy: {
+    bien: 22,
+    cansado: 16,
+    cansada: 16,
+    feliz: 15,
+    triste: 14,
+    listo: 12,
+    lista: 12,
+  },
   tengo: { hambre: 18, sed: 18, frío: 16, calor: 16, dolor: 18, sueño: 15 },
   puedo: { ir: 18, ver: 15, tener: 14, salir: 12, hablar: 12 },
   voy: { a: 20, al: 18, para: 14 },
@@ -81,14 +145,18 @@ export class Predictor {
    * - Si `currentPrefix` tiene letras, autocompleta por prefijo.
    * - Si `currentPrefix` está vacío, sugiere siguientes palabras según las últimas palabras dichas.
    */
-  public getSuggestions(currentPrefix: string, previousWords: string[], limit = 5): string[] {
+  public getSuggestions(
+    currentPrefix: string,
+    previousWords: string[],
+    limit = 5,
+  ): string[] {
     const trimmed = currentPrefix.trim();
     if (trimmed.length > 0) {
       return this.trie.predictPrefix(trimmed, limit);
     }
 
     if (previousWords.length === 0) {
-      return ['yo', 'quiero', 'necesito', 'estoy', 'ayuda'].slice(0, limit);
+      return ["yo", "quiero", "necesito", "estoy", "ayuda"].slice(0, limit);
     }
 
     const lastWord = previousWords[previousWords.length - 1].toLowerCase();
@@ -125,7 +193,7 @@ export class Predictor {
     }
 
     // Completa con palabras frecuentes de inicio si hay pocas coincidencias de bigrama
-    const fallback = ['por favor', 'ahora', 'mucho', 'bien', 'sí', 'no'];
+    const fallback = ["por favor", "ahora", "mucho", "bien", "sí", "no"];
     for (const fb of fallback) {
       if (!ranked.includes(fb)) {
         ranked.push(fb);

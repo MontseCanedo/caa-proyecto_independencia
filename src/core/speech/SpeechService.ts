@@ -1,13 +1,13 @@
 export class SpeechService {
   private preferredVoice: SpeechSynthesisVoice | null = null;
-  private lang = 'es-MX';
+  private lang = "es-MX";
   private unlocked = false;
   private isSpeakingSentence = false;
   private speakTimerId: number | null = null;
 
-  constructor(lang = 'es-MX') {
+  constructor(lang = "es-MX") {
     this.lang = lang;
-    if ('speechSynthesis' in window) {
+    if ("speechSynthesis" in window) {
       this.loadVoices();
       window.speechSynthesis.onvoiceschanged = () => this.loadVoices();
     }
@@ -19,14 +19,14 @@ export class SpeechService {
 
     this.preferredVoice =
       voices.find((v) => v.lang === this.lang && v.localService) ??
-      voices.find((v) => v.lang.startsWith('es') && v.localService) ??
-      voices.find((v) => v.lang.startsWith('es')) ??
+      voices.find((v) => v.lang.startsWith("es") && v.localService) ??
+      voices.find((v) => v.lang.startsWith("es")) ??
       null;
   }
 
   public unlock(): void {
-    if (this.unlocked || !('speechSynthesis' in window)) return;
-    const silent = new SpeechSynthesisUtterance(' ');
+    if (this.unlocked || !("speechSynthesis" in window)) return;
+    const silent = new SpeechSynthesisUtterance(" ");
     silent.volume = 0;
     window.speechSynthesis.speak(silent);
     this.unlocked = true;
@@ -34,10 +34,14 @@ export class SpeechService {
 
   public speak(text: string, isAuditoryCue = false): void {
     const clean = text.trim();
-    if (!clean || !('speechSynthesis' in window)) return;
+    if (!clean || !("speechSynthesis" in window)) return;
 
     // Si está hablando una frase completa, no la cortes por un aviso auditivo de barrido
-    if (isAuditoryCue && this.isSpeakingSentence && window.speechSynthesis.speaking) {
+    if (
+      isAuditoryCue &&
+      this.isSpeakingSentence &&
+      window.speechSynthesis.speaking
+    ) {
       return;
     }
 
@@ -50,7 +54,8 @@ export class SpeechService {
       this.speakTimerId = null;
     }
 
-    const shouldCancel = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+    const shouldCancel =
+      window.speechSynthesis.speaking || window.speechSynthesis.pending;
     if (shouldCancel) {
       window.speechSynthesis.cancel();
     }
@@ -83,8 +88,8 @@ export class SpeechService {
         this.isSpeakingSentence = false;
       }
       // 'canceled' e 'interrupted' ocurren al cortar una locución previa; no son fallos críticos
-      if (event.error !== 'canceled' && event.error !== 'interrupted') {
-        console.warn('Error en SpeechSynthesis:', event.error);
+      if (event.error !== "canceled" && event.error !== "interrupted") {
+        console.warn("Error en SpeechSynthesis:", event.error);
       }
     };
 

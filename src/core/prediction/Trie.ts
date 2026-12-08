@@ -18,10 +18,10 @@ export function normalizeForSearch(input: string): string {
   return input
     .toLowerCase()
     .trim()
-    .replace(/ñ/g, '__ENIE__')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/__ENIE__/g, 'ñ');
+    .replace(/ñ/g, "__ENIE__")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/__ENIE__/g, "ñ");
 }
 
 export class Trie {
@@ -70,7 +70,7 @@ export class Trie {
 
     matches.sort((a, b) => {
       if (b.weight !== a.weight) return b.weight - a.weight;
-      return a.word.localeCompare(b.word, 'es');
+      return a.word.localeCompare(b.word, "es");
     });
 
     return matches.slice(0, limit).map((m) => m.word);
