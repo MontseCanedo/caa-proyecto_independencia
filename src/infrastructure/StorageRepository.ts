@@ -5,6 +5,10 @@ import {
 } from "../core/models/InputConfig.ts";
 import { PredictionSnapshot } from "../core/prediction/Predictor.ts";
 import { DEFAULT_THEME, ThemeId } from "../core/models/ThemeConfig.ts";
+import {
+  DEFAULT_SPEECH_CONFIG,
+  SpeechConfig,
+} from "../core/models/SpeechConfig.ts";
 
 const DB_NAME = "caa_es_db";
 const DB_VERSION = 1;
@@ -216,6 +220,42 @@ export class StorageRepository {
     });
   }
 
+  public async getSpeechConfig(): Promise<SpeechConfig> {
+    const db = await this.openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_CONFIG, "readonly");
+      const req = tx.objectStore(STORE_CONFIG).get("speech_config");
+      req.onsuccess = () => {
+        const saved = req.result?.value as Partial<SpeechConfig> | undefined;
+        resolve({
+          voiceUri:
+            typeof saved?.voiceUri === "string"
+              ? saved.voiceUri
+              : DEFAULT_SPEECH_CONFIG.voiceUri,
+          rate:
+            typeof saved?.rate === "number" && saved.rate > 0
+              ? saved.rate
+              : DEFAULT_SPEECH_CONFIG.rate,
+          pitch:
+            typeof saved?.pitch === "number" && saved.pitch > 0
+              ? saved.pitch
+              : DEFAULT_SPEECH_CONFIG.pitch,
+        });
+      };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  public async saveSpeechConfig(config: SpeechConfig): Promise<void> {
+    const db = await this.openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_CONFIG, "readwrite");
+      tx.objectStore(STORE_CONFIG).put({ id: "speech_config", value: config });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
   private openDb(): Promise<IDBDatabase> {
     if (this.dbPromise) return this.dbPromise;
 
@@ -248,10 +288,25 @@ export class StorageRepository {
       const tx = db.transaction(STORE_CONFIG, "readonly");
       const req = tx.objectStore(STORE_CONFIG).get("input_config");
       req.onsuccess = () => {
+        const saved = req.result?.value as Partial<InputConfig> | undefined;
+        const savedKeyMapping = saved?.keyMapping;
         resolve(
-          req.result?.value
-            ? { ...DEFAULT_INPUT_CONFIG, ...req.result.value }
-            : DEFAULT_INPUT_CONFIG,
+          {
+            ...DEFAULT_INPUT_CONFIG,
+            ...saved,
+            keyMapping: {
+              primaryKey:
+                typeof savedKeyMapping?.primaryKey === "string" &&
+                savedKeyMapping.primaryKey.trim()
+                  ? savedKeyMapping.primaryKey
+                  : DEFAULT_INPUT_CONFIG.keyMapping.primaryKey,
+              secondaryKey:
+                typeof savedKeyMapping?.secondaryKey === "string" &&
+                savedKeyMapping.secondaryKey.trim()
+                  ? savedKeyMapping.secondaryKey
+                  : DEFAULT_INPUT_CONFIG.keyMapping.secondaryKey,
+            },
+          },
         );
       };
       req.onerror = () => reject(req.error);

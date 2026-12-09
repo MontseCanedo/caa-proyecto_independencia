@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="manifest" href="/manifest.json" />
+    <link rel="manifest" href="./manifest.json" />
     <meta name="theme-color" content="#111317" />
     <meta name="apple-mobile-web-app-title" content="CAA Switch" />
     <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -40,6 +40,16 @@
 
     <div id="setup-modal" class="modal-overlay"></div>
     <div id="editor-modal" class="modal-overlay hidden"></div>
+    <div id="startup-error" class="modal-overlay hidden" role="alertdialog" aria-modal="true"
+        aria-labelledby="startup-error-title">
+        <section class="modal-card">
+            <h2 id="startup-error-title">No se pudo iniciar CAA Español</h2>
+            <p>No fue posible cargar la configuración o los tableros guardados. Comprueba que el almacenamiento del
+                navegador esté disponible y vuelve a intentarlo.</p>
+            <p id="startup-error-message"></p>
+            <button type="button" id="btn-reload-app" class="primary-btn">Volver a cargar</button>
+        </section>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
 </body>

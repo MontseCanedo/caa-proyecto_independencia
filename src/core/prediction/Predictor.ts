@@ -1,6 +1,7 @@
 import { Trie } from "./Trie.ts";
 
 export interface PredictionSnapshot {
+  version?: 2;
   learnedWords: Record<string, number>;
   bigrams: Record<string, Record<string, number>>;
 }
@@ -101,6 +102,8 @@ const SEED_BIGRAMS: Record<string, Record<string, number>> = {
 export class Predictor {
   private trie = new Trie();
   private bigrams = new Map<string, Map<string, number>>();
+  private learnedWords = new Map<string, number>();
+  private learnedBigrams = new Map<string, Map<string, number>>();
 
   constructor(snapshot?: PredictionSnapshot) {
     for (const [word, weight] of CORE_SPANISH_WORDS) {
@@ -109,7 +112,7 @@ export class Predictor {
 
     for (const [prev, nextMap] of Object.entries(SEED_BIGRAMS)) {
       for (const [next, count] of Object.entries(nextMap)) {
-        this.recordBigram(prev, next, count);
+        this.addBigramTo(this.bigrams, prev, next, count);
       }
     }
 
@@ -120,22 +123,31 @@ export class Predictor {
 
   public loadSnapshot(snapshot: PredictionSnapshot): void {
     for (const [word, weight] of Object.entries(snapshot.learnedWords)) {
-      this.trie.insert(word, weight);
+      this.addLearnedWord(word, weight);
     }
+
+    const isLegacySnapshot = snapshot.version !== 2;
     for (const [prev, nextMap] of Object.entries(snapshot.bigrams)) {
       for (const [next, count] of Object.entries(nextMap)) {
-        this.recordBigram(prev, next, count);
+        const seedWeight = isLegacySnapshot
+          ? (SEED_BIGRAMS[prev]?.[next] ?? 0)
+          : 0;
+        const learnedWeight = count - seedWeight;
+        if (learnedWeight > 0) {
+          this.recordLearnedBigram(prev, next, learnedWeight);
+        }
       }
     }
   }
 
   public exportSnapshot(): PredictionSnapshot {
     const bigramsObj: Record<string, Record<string, number>> = {};
-    for (const [prev, map] of this.bigrams.entries()) {
+    for (const [prev, map] of this.learnedBigrams.entries()) {
       bigramsObj[prev] = Object.fromEntries(map.entries());
     }
     return {
-      learnedWords: {},
+      version: 2,
+      learnedWords: Object.fromEntries(this.learnedWords),
       bigrams: bigramsObj,
     };
   }
@@ -212,26 +224,55 @@ export class Predictor {
 
     for (let i = 0; i < cleaned.length; i++) {
       const word = cleaned[i];
-      this.trie.boostWord(word, 2);
+      this.addLearnedWord(word, 2);
 
       if (i > 0) {
-        this.recordBigram(cleaned[i - 1], word, 2);
+        this.recordLearnedBigram(cleaned[i - 1], word, 2);
       }
       if (i > 1) {
-        this.recordBigram(`${cleaned[i - 2]}_${cleaned[i - 1]}`, word, 3);
+        this.recordLearnedBigram(
+          `${cleaned[i - 2]}_${cleaned[i - 1]}`,
+          word,
+          3,
+        );
       }
     }
   }
 
   public recordBigram(prev: string, next: string, weight = 1): void {
+    this.recordLearnedBigram(prev, next, weight);
+  }
+
+  private addLearnedWord(word: string, weight: number): void {
+    const normalizedWord = word.toLowerCase().trim();
+    if (!normalizedWord) return;
+
+    this.trie.insert(normalizedWord, weight);
+    this.learnedWords.set(
+      normalizedWord,
+      (this.learnedWords.get(normalizedWord) ?? 0) + weight,
+    );
+  }
+
+  private recordLearnedBigram(prev: string, next: string, weight: number): void {
+    this.addBigramTo(this.bigrams, prev, next, weight);
+    this.addBigramTo(this.learnedBigrams, prev, next, weight);
+  }
+
+  private addBigramTo(
+    target: Map<string, Map<string, number>>,
+    prev: string,
+    next: string,
+    weight: number,
+  ): void {
     const p = prev.toLowerCase().trim();
     const n = next.toLowerCase().trim();
     if (!p || !n) return;
 
-    let map = this.bigrams.get(p);
+    let map = target.get(p);
     if (!map) {
       map = new Map<string, number>();
-      this.bigrams.set(p, map);
+      target.set(p, map);
     }
     map.set(n, (map.get(n) ?? 0) + weight);
   }

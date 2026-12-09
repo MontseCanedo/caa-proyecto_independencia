@@ -4,6 +4,7 @@ import {
   CellActionType,
   FitzgeraldCategory,
 } from "../../core/models/Board.ts";
+import { escapeHtml } from "../escapeHtml.ts";
 
 export class BoardEditor {
   private container: HTMLElement;
@@ -70,14 +71,14 @@ export class BoardEditor {
       .map(
         (cell, idx) => `
         <div class="editor-cell-item" data-idx="${idx}">
-          <div class="cell-preview cat-${cell.category}">
-            <span>${cell.emoji ?? "💬"}</span>
-            <strong>${cell.label}</strong>
+          <div class="cell-preview cat-${escapeHtml(cell.category)}">
+            <span>${escapeHtml(cell.emoji ?? "💬")}</span>
+            <strong>${escapeHtml(cell.label)}</strong>
           </div>
           <div class="cell-fields">
-            <input type="text" class="ed-label" value="${cell.label}" placeholder="Etiqueta visible">
-            <input type="text" class="ed-spoken" value="${cell.spokenText ?? ""}" placeholder="Texto hablado (opcional)">
-            <input type="text" class="ed-emoji" value="${cell.emoji ?? ""}" placeholder="Emoji">
+            <input type="text" class="ed-label" value="${escapeHtml(cell.label)}" placeholder="Etiqueta visible">
+            <input type="text" class="ed-spoken" value="${escapeHtml(cell.spokenText ?? "")}" placeholder="Texto hablado (opcional)">
+            <input type="text" class="ed-emoji" value="${escapeHtml(cell.emoji ?? "")}" placeholder="Emoji">
             <select class="ed-category">
               <option value="pronoun" ${cell.category === "pronoun" ? "selected" : ""}>Pronombre (Amarillo)</option>
               <option value="verb" ${cell.category === "verb" ? "selected" : ""}>Verbo (Verde)</option>
@@ -93,6 +94,7 @@ export class BoardEditor {
               <option value="OPEN_KEYBOARD" ${cell.actionType === "OPEN_KEYBOARD" ? "selected" : ""}>Abrir teclado</option>
               <option value="SPEAK_SENTENCE" ${cell.actionType === "SPEAK_SENTENCE" ? "selected" : ""}>Hablar frase completa</option>
               <option value="CLEAR_SENTENCE" ${cell.actionType === "CLEAR_SENTENCE" ? "selected" : ""}>Borrar frase</option>
+              <option value="BACKSPACE_WORD" ${cell.actionType === "BACKSPACE_WORD" ? "selected" : ""}>Borrar última palabra</option>
             </select>
             ${
               cell.actionType === "NAVIGATE_BOARD"
@@ -101,7 +103,7 @@ export class BoardEditor {
                       .filter((b) => b.id !== this.board!.id)
                       .map(
                         (b) =>
-                          `<option value="${b.id}" ${cell.targetBoardId === b.id ? "selected" : ""}>${b.title}</option>`,
+                          `<option value="${escapeHtml(b.id)}" ${cell.targetBoardId === b.id ? "selected" : ""}>${escapeHtml(b.title)}</option>`,
                       )
                       .join("")}
                   </select>`
@@ -119,7 +121,7 @@ export class BoardEditor {
         <div class="editor-header">
           <div class="editor-title-group cell-fields">
             <h2>${this.isNewBoard ? "Crear Subtablero" : "Editar Tablero"}</h2>
-            <input type="text" id="ed-board-title" class="ed-board-title-input" value="${this.board.title}" placeholder="Nombre del tablero">
+            <input type="text" id="ed-board-title" class="ed-board-title-input" value="${escapeHtml(this.board.title)}" placeholder="Nombre del tablero">
           </div>
           <div class="editor-actions">
             <button type="button" id="ed-add-cell" class="secondary-btn">+ Nueva Celda</button>

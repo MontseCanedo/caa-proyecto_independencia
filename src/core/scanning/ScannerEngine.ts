@@ -59,9 +59,17 @@ export class ScannerEngine {
     }
   }
 
-  public setItems(items: ScannableItem[], resetIndex = true): void {
+  public setItems(
+    items: ScannableItem[],
+    resetIndex = true,
+    focusIndex?: number,
+  ): void {
     this.items = items.filter((item) => !item.disabled);
-    if (resetIndex || this.currentIndex >= this.items.length) {
+    if (focusIndex !== undefined && this.items.length > 0) {
+      this.currentIndex =
+        ((focusIndex % this.items.length) + this.items.length) %
+        this.items.length;
+    } else if (resetIndex || this.currentIndex >= this.items.length) {
       this.currentIndex = 0;
     }
     this.emitFocus();

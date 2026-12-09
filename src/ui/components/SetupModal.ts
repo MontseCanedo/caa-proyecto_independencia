@@ -1,4 +1,4 @@
-import { InputConfig, SwitchMode } from "../../core/models/InputConfig.ts";
+import { InputConfig } from "../../core/models/InputConfig.ts";
 
 export class SetupModal {
   private container: HTMLElement;
@@ -18,7 +18,7 @@ export class SetupModal {
 
   public show(currentConfig: InputConfig): void {
     this.config = { ...currentConfig };
-    this.render();
+    this.syncControls();
     this.container.classList.remove("hidden");
   }
 
@@ -58,6 +58,23 @@ export class SetupModal {
             <input type="checkbox" id="auditory-cue" ${this.config.auditoryScanning ? "checked" : ""}>
             <span>Lectura auditiva al pasar por cada celda</span>
           </label>
+
+          <div class="control-row">
+            <label for="voice-select">Voz del sistema</label>
+            <select id="voice-select"></select>
+          </div>
+
+          <div class="control-row">
+            <label for="voice-rate-range">
+              Velocidad de voz: <strong id="voice-rate-value">1.0x</strong>
+            </label>
+            <input type="range" id="voice-rate-range" min="0.6" max="1.6" step="0.1" value="1.0" />
+          </div>
+
+          <div class="control-row">
+            <button type="button" id="btn-test-voice" class="secondary-btn">Probar voz</button>
+          </div>
+
         </div>
 
         <button type="button" id="confirm-setup-btn" class="primary-btn">
@@ -70,8 +87,10 @@ export class SetupModal {
       .querySelectorAll<HTMLButtonElement>(".mode-option")
       .forEach((btn) => {
         btn.addEventListener("click", () => {
-          this.config.mode = btn.dataset.mode as SwitchMode;
-          this.render();
+          const mode = btn.dataset.mode;
+          if (mode !== "ONE_SWITCH_AUTO" && mode !== "TWO_SWITCH_STEP") return;
+          this.config.mode = mode;
+          this.syncControls();
         });
       });
 
@@ -96,5 +115,37 @@ export class SetupModal {
         this.hide();
         this.onConfirm(this.config);
       });
+
+    this.syncControls();
+  }
+
+  private syncControls(): void {
+    const isOneSwitch = this.config.mode === "ONE_SWITCH_AUTO";
+
+    this.container
+      .querySelectorAll<HTMLButtonElement>(".mode-option")
+      .forEach((btn) => {
+        btn.classList.toggle("selected", btn.dataset.mode === this.config.mode);
+      });
+
+    const speedInput =
+      this.container.querySelector<HTMLInputElement>("#scan-speed");
+    const speedVal = this.container.querySelector<HTMLElement>("#speed-val");
+    if (speedInput) {
+      speedInput.disabled = !isOneSwitch;
+      speedInput.value = String(this.config.scanIntervalMs);
+    }
+    speedInput
+      ?.closest(".control-row")
+      ?.classList.toggle("dimmed", !isOneSwitch);
+    if (speedVal) {
+      speedVal.textContent = `${(this.config.scanIntervalMs / 1000).toFixed(1)} s`;
+    }
+
+    const auditoryInput =
+      this.container.querySelector<HTMLInputElement>("#auditory-cue");
+    if (auditoryInput) {
+      auditoryInput.checked = this.config.auditoryScanning;
+    }
   }
 }

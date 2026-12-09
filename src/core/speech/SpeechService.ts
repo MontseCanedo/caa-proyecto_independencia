@@ -1,5 +1,8 @@
+import { DEFAULT_SPEECH_CONFIG, SpeechConfig } from "../models/SpeechConfig.ts";
+
 export class SpeechService {
   private preferredVoice: SpeechSynthesisVoice | null = null;
+  private config: SpeechConfig = { ...DEFAULT_SPEECH_CONFIG };
   private lang = "es-MX";
   private unlocked = false;
   private isSpeakingSentence = false;
@@ -18,10 +21,26 @@ export class SpeechService {
     if (!voices.length) return;
 
     this.preferredVoice =
+      voices.find((v) => v.voiceURI === this.config.voiceUri) ??
       voices.find((v) => v.lang === this.lang && v.localService) ??
       voices.find((v) => v.lang.startsWith("es") && v.localService) ??
       voices.find((v) => v.lang.startsWith("es")) ??
       null;
+  }
+
+  public updateConfig(config: SpeechConfig): void {
+    this.config = { ...config };
+    if ("speechSynthesis" in window) {
+      this.loadVoices();
+    }
+  }
+
+  public isBusy(): boolean {
+    if (this.speakTimerId !== null) return true;
+    if (!("speechSynthesis" in window)) return false;
+
+    const synthesis = window.speechSynthesis;
+    return synthesis.speaking || synthesis.pending || synthesis.paused;
   }
 
   public unlock(): void {
@@ -61,7 +80,6 @@ export class SpeechService {
     }
 
     const utterance = new SpeechSynthesisUtterance(clean);
-    utterance.lang = this.lang;
 
     if (!this.preferredVoice) {
       this.loadVoices();
@@ -69,8 +87,12 @@ export class SpeechService {
     if (this.preferredVoice) {
       utterance.voice = this.preferredVoice;
     }
+    utterance.lang = this.preferredVoice?.lang ?? this.lang;
 
-    utterance.rate = isAuditoryCue ? 1.25 : 0.95;
+    utterance.rate = isAuditoryCue
+      ? 1.25
+      : Math.min(2, Math.max(0.5, this.config.rate));
+    utterance.pitch = Math.min(2, Math.max(0.5, this.config.pitch));
     utterance.volume = isAuditoryCue ? 0.65 : 1.0;
 
     if (!isAuditoryCue) {

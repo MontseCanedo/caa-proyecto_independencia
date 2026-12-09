@@ -1,11 +1,12 @@
 import { Predictor } from "../../core/prediction/Predictor.ts";
 import { ScannableItem } from "../../core/scanning/ScannerEngine.ts";
+import { escapeHtml } from "../escapeHtml.ts";
 
 export interface KeyboardCallbacks {
   onCommitWord: (word: string) => void;
   onSpeakSentence: () => void;
   onCloseKeyboard: () => void;
-  onStateChanged: () => void;
+  onStateChanged: (focusIndex?: number) => void;
 }
 
 interface KeyboardKeyItem {
@@ -141,7 +142,7 @@ export class KeyboardView {
     this.colLoopCount = 0;
     this.scanPhase = "ROW";
     this.render();
-    this.callbacks.onStateChanged();
+    this.callbacks.onStateChanged(this.activeRowIndex);
   }
 
   public handleSelect(itemId: string): void {
@@ -212,7 +213,7 @@ export class KeyboardView {
     this.activeColIndex = 0;
     this.colLoopCount = 0;
     this.applyHighlightStyles();
-    this.callbacks.onStateChanged();
+    this.callbacks.onStateChanged(this.activeRowIndex);
   }
 
   private resetToRowsAndRefresh(): void {
@@ -314,7 +315,7 @@ export class KeyboardView {
     const bufferHeaderHtml = `
       <div class="kb-buffer-banner">
         <span class="kb-phase-badge">${this.scanPhase === "ROW" ? "1. Elige fila" : "2. Elige tecla"}</span>
-        <div class="kb-buffer-box">${this.currentBuffer || '<span class="placeholder">Escribiendo...</span>'}</div>
+        <div class="kb-buffer-box">${this.currentBuffer ? escapeHtml(this.currentBuffer) : '<span class="placeholder">Escribiendo...</span>'}</div>
       </div>
     `;
 
@@ -329,8 +330,8 @@ export class KeyboardView {
                 type="button"
                 class="kb-btn ${k.className ?? ""} ${this.scanPhase === "COL" && rIdx === this.activeRowIndex && cIdx === this.activeColIndex ? "active" : ""}"
                 data-col-idx="${cIdx}"
-                data-id="${k.id}"
-              >${k.display}</button>
+                data-id="${escapeHtml(k.id)}"
+              >${escapeHtml(k.display)}</button>
             `,
             )
             .join("")}

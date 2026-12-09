@@ -11,6 +11,19 @@ import { KeyboardView } from "./ui/components/KeyboardView.ts";
 import { SetupModal } from "./ui/components/SetupModal.ts";
 import { DEFAULT_THEME, ThemeId } from "./core/models/ThemeConfig.ts";
 import { JsonPorter } from "./infrastructure/JsonPorter.ts";
+import {
+  DEFAULT_SPEECH_CONFIG,
+  SpeechConfig,
+} from "./core/models/SpeechConfig.ts";
+import { SpeechVoiceManager } from "./infrastructure/SpeechVoiceManager.ts";
+import { escapeHtml } from "./ui/escapeHtml.ts";
+
+const APP_RELOAD_PARAM = "__caa_app_reload";
+const loadedUrl = new URL(window.location.href);
+if (loadedUrl.searchParams.has(APP_RELOAD_PARAM)) {
+  loadedUrl.searchParams.delete(APP_RELOAD_PARAM);
+  window.history.replaceState(null, "", loadedUrl);
+}
 
 class CaaApplication {
   private currentTheme: ThemeId = DEFAULT_THEME;
@@ -36,11 +49,16 @@ class CaaApplication {
   private keyboardEl = document.getElementById("keyboard-container")!;
   private setupModalEl = document.getElementById("setup-modal")!;
   private editorModalEl = document.getElementById("editor-modal")!;
-  //private addBoardlEl = document.getElementById('add-modal')!;
 
   private setupModal!: SetupModal;
   private keyboardView!: KeyboardView;
   private boardEditor!: BoardEditor;
+
+  private speechConfig: SpeechConfig = { ...DEFAULT_SPEECH_CONFIG };
+  private voiceManager!: SpeechVoiceManager;
+  private appUpdateCheckInProgress = false;
+  private pendingAppUpdate = false;
+  private pendingUpdateTimer: number | null = null;
 
   public async init(): Promise<void> {
     this.currentTheme = await this.storage.getTheme();
@@ -60,6 +78,19 @@ class CaaApplication {
     this.bindToolbarButtons();
     this.renderCurrentBoard();
     this.registerServiceWorker();
+
+    this.speechConfig = await this.storage.getSpeechConfig();
+    this.voiceManager = new SpeechVoiceManager(this.speechConfig, (voices) => {
+      this.populateVoiceSelect(voices);
+      if (this.voiceManager) {
+        this.speechConfig = this.voiceManager.getConfig();
+        this.speech.updateConfig(this.speechConfig);
+      }
+    });
+    this.speechConfig = this.voiceManager.getConfig();
+    this.speech.updateConfig(this.speechConfig);
+    this.populateVoiceSelect();
+    this.bindVoiceControls();
   }
 
   private applyTheme(theme: ThemeId): void {
@@ -74,19 +105,191 @@ class CaaApplication {
     }
   }
 
+  private populateVoiceSelect(voicesList?: SpeechSynthesisVoice[]): void {
+    const selectEl = document.getElementById(
+      "voice-select",
+    ) as HTMLSelectElement | null;
+    if (!selectEl) return;
+
+    const voices = voicesList ?? this.voiceManager?.getVoices() ?? [];
+    selectEl.innerHTML = "";
+
+    if (!voices.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "Voz por defecto del sistema";
+      selectEl.appendChild(opt);
+      return;
+    }
+
+    for (const voice of voices) {
+      const opt = document.createElement("option");
+      opt.value = voice.voiceURI;
+      opt.textContent = `${voice.name} (${voice.lang})`;
+      selectEl.appendChild(opt);
+    }
+
+    const active = this.voiceManager?.getSelectedVoice();
+    if (active) {
+      selectEl.value = active.voiceURI;
+    }
+  }
+
+  private bindVoiceControls(): void {
+    const selectEl = document.getElementById(
+      "voice-select",
+    ) as HTMLSelectElement | null;
+    const rateInput = document.getElementById(
+      "voice-rate-range",
+    ) as HTMLInputElement | null;
+    const rateLabel = document.getElementById("voice-rate-value");
+    const testBtn = document.getElementById("btn-test-voice");
+
+    if (rateInput) {
+      rateInput.value = String(this.speechConfig.rate);
+    }
+    if (rateLabel) {
+      rateLabel.textContent = `${this.speechConfig.rate.toFixed(1)}x`;
+    }
+
+    selectEl?.addEventListener("change", async () => {
+      this.speechConfig = this.voiceManager.updateConfig({
+        voiceUri: selectEl.value || null,
+      });
+      this.speech.updateConfig(this.speechConfig);
+      await this.storage.saveSpeechConfig(this.speechConfig);
+    });
+
+    rateInput?.addEventListener("input", async () => {
+      const nextRate = Number(rateInput.value);
+      if (rateLabel) {
+        rateLabel.textContent = `${nextRate.toFixed(1)}x`;
+      }
+      this.speechConfig = this.voiceManager.updateConfig({ rate: nextRate });
+      this.speech.updateConfig(this.speechConfig);
+      await this.storage.saveSpeechConfig(this.speechConfig);
+    });
+
+    testBtn?.addEventListener("click", () => {
+      this.voiceManager.speak("Hola, así suena la voz configurada.");
+    });
+  }
+
   private registerServiceWorker(): void {
     if (!("serviceWorker" in navigator)) return;
 
-    window.addEventListener("load", () => {
-      navigator.serviceWorker
-        .register("./sw.js", { scope: "./" })
-        .then((registration) => {
-          console.log("Service Worker registrado:", registration.scope);
-        })
-        .catch((error) => {
-          console.warn("Error al registrar Service Worker:", error);
+    const register = async (): Promise<void> => {
+      try {
+        const registration = await navigator.serviceWorker.register("./sw.js", {
+          scope: "./",
         });
-    });
+        console.log("Service Worker registrado:", registration.scope);
+
+        const checkForUpdates = (): void => {
+          if (!navigator.onLine) return;
+
+          registration.update().catch((error: unknown) => {
+            console.warn("No se pudo comprobar una actualización del worker:", error);
+          });
+          void this.checkForAppUpdate();
+        };
+
+        window.addEventListener("online", checkForUpdates);
+        checkForUpdates();
+      } catch (error) {
+        console.warn("Error al registrar Service Worker:", error);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      void register();
+    } else {
+      window.addEventListener("load", () => void register(), { once: true });
+    }
+  }
+
+  private async checkForAppUpdate(): Promise<void> {
+    if (!navigator.onLine || this.appUpdateCheckInProgress) return;
+
+    this.appUpdateCheckInProgress = true;
+    try {
+      const updateUrl = new URL("./index.html", document.baseURI);
+      updateUrl.searchParams.set("__caa_update_check", String(Date.now()));
+      const response = await fetch(updateUrl, { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error(`El servidor respondió ${response.status}.`);
+      }
+
+      const latestAssets = this.getBuildAssetReferences(
+        await response.text(),
+        updateUrl.href,
+      );
+      const currentAssets = this.getBuildAssetReferences(
+        document.documentElement.outerHTML,
+        document.baseURI,
+      );
+
+      if (
+        latestAssets.length > 0 &&
+        currentAssets.length > 0 &&
+        latestAssets.join("\n") !== currentAssets.join("\n")
+      ) {
+        this.pendingAppUpdate = true;
+      }
+    } catch (error) {
+      console.warn("No se pudo comprobar si hay una versión nueva:", error);
+    } finally {
+      this.appUpdateCheckInProgress = false;
+      this.schedulePendingUpdateReload();
+    }
+  }
+
+  private getBuildAssetReferences(html: string, baseUrl: string): string[] {
+    const parsedHtml = new DOMParser().parseFromString(html, "text/html");
+    const assets: string[] = [];
+
+    parsedHtml
+      .querySelectorAll('script[type="module"][src], link[rel="stylesheet"][href]')
+      .forEach((element) => {
+        const reference =
+          element.getAttribute("src") ?? element.getAttribute("href");
+        if (!reference) return;
+
+        const url = new URL(reference, baseUrl);
+        if (
+          url.origin === window.location.origin &&
+          /-[A-Za-z0-9_-]{8,}\.(?:js|css)$/.test(url.pathname)
+        ) {
+          assets.push(url.pathname);
+        }
+      });
+
+    return assets.sort();
+  }
+
+  private schedulePendingUpdateReload(): void {
+    if (!this.pendingAppUpdate || this.pendingUpdateTimer !== null) return;
+
+    this.pendingUpdateTimer = window.setTimeout(() => {
+      this.pendingUpdateTimer = null;
+      if (!this.pendingAppUpdate || !navigator.onLine) return;
+
+      const canReload =
+        this.sentenceWords.length === 0 &&
+        !this.isKeyboardOpen &&
+        this.setupModalEl.classList.contains("hidden") &&
+        this.editorModalEl.classList.contains("hidden") &&
+        !this.speech.isBusy();
+
+      if (canReload) {
+        const reloadUrl = new URL(window.location.href);
+        reloadUrl.searchParams.set(APP_RELOAD_PARAM, String(Date.now()));
+        window.location.replace(reloadUrl);
+        return;
+      }
+
+      this.schedulePendingUpdateReload();
+    }, 750);
   }
 
   private initComponents(): void {
@@ -101,6 +304,7 @@ class CaaApplication {
         this.hidAdapter.updateConfig(newConfig);
         this.hidAdapter.setEnabled(true);
         this.scanner.start();
+        this.schedulePendingUpdateReload();
       },
     );
 
@@ -114,9 +318,13 @@ class CaaApplication {
       },
       onSpeakSentence: () => this.speakFullSentence(),
       onCloseKeyboard: () => this.closeKeyboard(),
-      onStateChanged: () => {
+      onStateChanged: (focusIndex) => {
         if (this.isKeyboardOpen) {
-          this.scanner.setItems(this.keyboardView.getScannableItems(), true);
+          this.scanner.setItems(
+            this.keyboardView.getScannableItems(),
+            focusIndex === undefined,
+            focusIndex,
+          );
         }
       },
     });
@@ -140,6 +348,7 @@ class CaaApplication {
       () => {
         this.hidAdapter.setEnabled(true);
         this.scanner.start();
+        this.schedulePendingUpdateReload();
       },
     );
 
@@ -222,7 +431,10 @@ class CaaApplication {
       if (!file) return;
 
       try {
-        const importedBoards = await JsonPorter.importBoardsFromFile(file);
+        const importedBoards = await JsonPorter.importBoardsFromFile(
+          file,
+          new Set(this.boards.keys()),
+        );
         for (const board of importedBoards) {
           this.boards.set(board.id, board);
           await this.storage.saveBoard(board);
@@ -259,9 +471,9 @@ class CaaApplication {
     this.gridEl.innerHTML = visibleCells
       .map(
         (cell, idx) => `
-        <button type="button" class="board-cell cat-${cell.category}" data-cell-idx="${idx}" data-cell-id="${cell.id}">
-          ${cell.imageUrl ? `<img src="${cell.imageUrl}" alt="${cell.label}" />` : `<span class="cell-emoji">${cell.emoji ?? "💬"}</span>`}
-          <span class="cell-label">${cell.label}</span>
+        <button type="button" class="board-cell cat-${escapeHtml(cell.category)}" data-cell-idx="${idx}" data-cell-id="${escapeHtml(cell.id)}">
+          ${cell.imageUrl ? `<img src="${escapeHtml(cell.imageUrl)}" alt="${escapeHtml(cell.label)}" />` : `<span class="cell-emoji">${escapeHtml(cell.emoji ?? "💬")}</span>`}
+          <span class="cell-label">${escapeHtml(cell.label)}</span>
         </button>
       `,
       )
@@ -314,12 +526,14 @@ class CaaApplication {
         this.sentenceWords = [];
         this.updateSentenceBar();
         this.speech.speak("Frase borrada", true);
+        this.schedulePendingUpdateReload();
         break;
       }
       case "BACKSPACE_WORD": {
         this.sentenceWords.pop();
         this.updateSentenceBar();
         this.speech.speak("Palabra borrada", true);
+        this.schedulePendingUpdateReload();
         break;
       }
       case "NAVIGATE_BOARD": {
@@ -348,6 +562,7 @@ class CaaApplication {
     this.keyboardView.close();
     this.gridEl.classList.remove("hidden");
     this.renderCurrentBoard();
+    this.schedulePendingUpdateReload();
   }
 
   private speakFullSentence(): void {
@@ -363,4 +578,17 @@ class CaaApplication {
   }
 }
 
-new CaaApplication().init();
+new CaaApplication().init().catch((error: unknown) => {
+  console.error("No se pudo iniciar CAA Español.", error);
+
+  const errorOverlay = document.getElementById("startup-error");
+  const errorMessage = document.getElementById("startup-error-message");
+  const reloadButton = document.getElementById("btn-reload-app");
+
+  if (errorMessage) {
+    const detail = error instanceof Error ? error.message : String(error);
+    errorMessage.textContent = `Detalle: ${detail}`;
+  }
+  errorOverlay?.classList.remove("hidden");
+  reloadButton?.addEventListener("click", () => window.location.reload());
+});
