@@ -29,7 +29,7 @@ export const DEFAULT_INPUT_CONFIG: InputConfig = {
   scanIntervalMs: 1300,
   cycleDelayMs: 400,
   debounceMs: 180,
-  auditoryScanning: true,
+  auditoryScanning: false,
   keyMapping: {
     primaryKey: "Space",
     secondaryKey: "Enter",

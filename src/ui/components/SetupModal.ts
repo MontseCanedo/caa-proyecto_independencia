@@ -61,7 +61,7 @@ export class SetupModal {
 
           <div class="control-row">
             <label for="voice-select">Voz del sistema</label>
-            <select id="voice-select"></select>
+            <select id="voice-select" class="secondary-btn"></select>
           </div>
 
           <div class="control-row">

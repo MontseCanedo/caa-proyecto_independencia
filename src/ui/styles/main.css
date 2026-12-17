@@ -8,6 +8,7 @@
   --text: #0f172a;
   --text-muted: #475569;
   --primary-btn-text: #ffffff;
+  --secondary-btn-text: #140e09;
   --focus-ring: #00a152;
   --focus-bg: #dcfce7;
   --focus-glow: rgba(0, 161, 82, 0.35);
@@ -67,6 +68,7 @@
   --text: #e6b88a;
   --text-muted: #9e744c;
   --primary-btn-text: #140e09;
+  --secondary-btn-text: #ffffff;
   --focus-ring: #ffab40;
   --focus-bg: #291806;
   --focus-glow: rgba(255, 171, 64, 0.35);
@@ -523,7 +525,7 @@ body {
 
 .secondary-btn {
   background: var(--secondary-btn-bg);
-  color: var(--text);
+  color: var(--secondary-btn-text);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 16px;
