@@ -379,6 +379,29 @@ class CaaApplication {
   }
 
   private bindToolbarButtons(): void {
+    const toolbarMenu = document.getElementById(
+      "toolbar-menu",
+    ) as HTMLDetailsElement | null;
+    toolbarMenu?.querySelector(".toolbar-menu-panel")?.addEventListener(
+      "click",
+      (event) => {
+        if ((event.target as HTMLElement).closest("button")) {
+          toolbarMenu.open = false;
+        }
+      },
+    );
+    document.addEventListener("click", (event) => {
+      if (toolbarMenu?.open && !toolbarMenu.contains(event.target as Node)) {
+        toolbarMenu.open = false;
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && toolbarMenu?.open) {
+        toolbarMenu.open = false;
+        toolbarMenu.querySelector("summary")?.focus();
+      }
+    });
+
     this.themeToggleEl?.addEventListener("change", async () => {
       const nextTheme: ThemeId = this.themeToggleEl?.checked ? "night" : "day";
       this.applyTheme(nextTheme);

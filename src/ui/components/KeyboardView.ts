@@ -314,7 +314,7 @@ export class KeyboardView {
   private render(): void {
     const bufferHeaderHtml = `
       <div class="kb-buffer-banner">
-        <span class="kb-phase-badge">${this.scanPhase === "ROW" ? "1. Elige fila" : "2. Elige tecla"}</span>
+        <span class="kb-phase-badge">${this.scanPhase === "ROW" ? "Elige fila" : "2. Elige tecla"}</span>
         <div class="kb-buffer-box">${this.currentBuffer ? escapeHtml(this.currentBuffer) : '<span class="placeholder">Escribiendo...</span>'}</div>
       </div>
     `;
