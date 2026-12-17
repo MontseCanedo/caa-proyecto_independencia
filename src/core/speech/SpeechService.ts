@@ -6,7 +6,6 @@ export class SpeechService {
   private lang = "es-MX";
   private unlocked = false;
   private isSpeakingSentence = false;
-  private speakTimerId: number | null = null;
 
   constructor(lang = "es-MX") {
     this.lang = lang;
@@ -36,11 +35,15 @@ export class SpeechService {
   }
 
   public isBusy(): boolean {
-    if (this.speakTimerId !== null) return true;
     if (!("speechSynthesis" in window)) return false;
 
     const synthesis = window.speechSynthesis;
-    return synthesis.speaking || synthesis.pending || synthesis.paused;
+    return (
+      this.isSpeakingSentence ||
+      synthesis.speaking ||
+      synthesis.pending ||
+      synthesis.paused
+    );
   }
 
   public unlock(): void {
@@ -66,11 +69,6 @@ export class SpeechService {
 
     if (window.speechSynthesis.paused) {
       window.speechSynthesis.resume();
-    }
-
-    if (this.speakTimerId !== null) {
-      window.clearTimeout(this.speakTimerId);
-      this.speakTimerId = null;
     }
 
     const shouldCancel =
@@ -115,10 +113,6 @@ export class SpeechService {
       }
     };
 
-    const delay = shouldCancel ? 40 : 0;
-    this.speakTimerId = window.setTimeout(() => {
-      this.speakTimerId = null;
-      window.speechSynthesis.speak(utterance);
-    }, delay);
+    window.speechSynthesis.speak(utterance);
   }
 }

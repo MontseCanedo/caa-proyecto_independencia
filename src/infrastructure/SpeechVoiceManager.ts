@@ -91,30 +91,6 @@ export class SpeechVoiceManager {
     return this.getConfig();
   }
 
-  public speak(text: string, interrupt = true): void {
-    const cleanText = text.trim();
-    if (!cleanText || !this.isSupported()) return;
-
-    if (interrupt) {
-      window.speechSynthesis.cancel();
-    }
-
-    const utterance = new SpeechSynthesisUtterance(cleanText);
-    const voice = this.getSelectedVoice();
-
-    if (voice) {
-      utterance.voice = voice;
-      utterance.lang = voice.lang;
-    } else {
-      utterance.lang = "es-MX";
-    }
-
-    utterance.rate = Math.min(2, Math.max(0.5, this.config.rate));
-    utterance.pitch = Math.min(2, Math.max(0.5, this.config.pitch));
-
-    window.speechSynthesis.speak(utterance);
-  }
-
   public stop(): void {
     if (!this.isSupported()) return;
     window.speechSynthesis.cancel();

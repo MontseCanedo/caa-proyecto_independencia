@@ -17,6 +17,7 @@ function installSpeechEnvironment(t, voices) {
     speaking: false,
     pending: false,
     paused: false,
+    cancelled: 0,
     spoken: [],
     getVoices() {
       return this.voices;
@@ -27,6 +28,7 @@ function installSpeechEnvironment(t, voices) {
       this.speaking = true;
     },
     cancel() {
+      this.cancelled += 1;
       this.speaking = false;
       this.pending = false;
     },
@@ -91,7 +93,7 @@ const spanishVoices = [
 ];
 
 test("selects the preferred Spanish voice and applies voice rate and pitch", (t) => {
-  const { synthesis } = installSpeechEnvironment(t, spanishVoices);
+  installSpeechEnvironment(t, spanishVoices);
   const manager = new SpeechVoiceManager({
     voiceUri: null,
     rate: 1.4,
@@ -99,21 +101,21 @@ test("selects the preferred Spanish voice and applies voice rate and pitch", (t)
   });
 
   assert.equal(manager.getSelectedVoice().voiceURI, "es-mx");
-  manager.speak("Hola");
-
-  assert.equal(synthesis.spoken[0].voice.voiceURI, "es-mx");
-  assert.equal(synthesis.spoken[0].rate, 1.4);
-  assert.equal(synthesis.spoken[0].pitch, 0.8);
+  assert.deepEqual(manager.getConfig(), {
+    voiceUri: "es-mx",
+    rate: 1.4,
+    pitch: 0.8,
+  });
 });
 
 test("SpeechService uses the selected voice and configured settings for normal speech", (t) => {
-  const { synthesis, flushTimers } = installSpeechEnvironment(t, spanishVoices);
+  const { synthesis } = installSpeechEnvironment(t, spanishVoices);
   const speech = new SpeechService();
   speech.updateConfig({ voiceUri: "es-es", rate: 1.3, pitch: 1.2 });
 
   speech.speak("  Hola  ");
   assert.equal(speech.isBusy(), true);
-  flushTimers();
+  assert.equal(synthesis.spoken.length, 1);
 
   const utterance = synthesis.spoken[0];
   assert.equal(utterance.text, "Hola");
@@ -125,4 +127,16 @@ test("SpeechService uses the selected voice and configured settings for normal s
   synthesis.speaking = false;
   utterance.onend();
   assert.equal(speech.isBusy(), false);
+});
+
+test("replaces an active utterance synchronously", (t) => {
+  const { synthesis } = installSpeechEnvironment(t, spanishVoices);
+  const speech = new SpeechService();
+
+  speech.speak("Primera frase");
+  speech.speak("Segunda frase");
+
+  assert.equal(synthesis.spoken.length, 2);
+  assert.equal(synthesis.spoken[1].text, "Segunda frase");
+  assert.equal(synthesis.cancelled, 1);
 });

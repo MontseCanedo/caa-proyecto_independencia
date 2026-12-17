@@ -171,7 +171,7 @@ class CaaApplication {
     });
 
     testBtn?.addEventListener("click", () => {
-      this.voiceManager.speak("Hola, así suena la voz configurada.");
+      this.speech.speak("Hola, así suena la voz configurada.");
     });
   }
 
