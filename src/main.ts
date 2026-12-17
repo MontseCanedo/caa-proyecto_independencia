@@ -490,7 +490,8 @@ class CaaApplication {
       this.boards.get(this.currentBoardId) ?? this.boards.get("home")!;
     const visibleCells = board.cells.filter((c) => !c.hidden);
 
-    this.gridEl.style.gridTemplateColumns = `repeat(${board.columns}, 1fr)`;
+    this.gridEl.style.gridTemplateColumns =
+      `repeat(${board.columns}, minmax(0, 1fr))`;
     this.gridEl.innerHTML = visibleCells
       .map(
         (cell, idx) => `

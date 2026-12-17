@@ -131,6 +131,8 @@ body {
   background: var(--bg);
   color: var(--text);
   height: 100vh;
+  height: 100dvh;
+  min-width: 320px;
   display: flex;
   flex-direction: column;
   padding: 14px;
@@ -145,19 +147,21 @@ body {
 .top-bar {
   display: flex;
   gap: 12px;
-  height: 76px;
+  flex: 0 0 76px;
+  min-width: 0;
   position: relative;
   z-index: 10;
 }
 
 .sentence-display {
   flex: 1;
+  min-width: 0;
   background: var(--surface);
   color: var(--text);
   border: 2px solid var(--border);
   border-radius: 14px;
   padding: 0 20px;
-  font-size: 1.9rem;
+  font-size: clamp(1.15rem, 2.5vw, 1.9rem);
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -169,6 +173,7 @@ body {
   display: flex;
   gap: 8px;
   align-items: stretch;
+  flex-shrink: 0;
 }
 
 .tool-btn {
@@ -257,11 +262,16 @@ body {
 
 .board-grid {
   flex: 1;
+  min-width: 0;
+  min-height: 0;
   display: grid;
-  gap: 14px;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: clamp(6px, 1.2vw, 14px);
 }
 
 .board-cell {
+  min-width: 0;
+  min-height: 0;
   background: var(--surface);
   color: var(--text);
   border: 4px solid var(--border);
@@ -270,8 +280,8 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 10px;
+  gap: clamp(3px, 0.8vw, 8px);
+  padding: clamp(4px, 1vw, 10px);
   cursor: pointer;
   transition:
     transform 0.08s ease,
@@ -279,14 +289,21 @@ body {
 }
 
 .cell-emoji {
-  font-size: 3.4rem;
+  font-size: clamp(1.5rem, 6vw, 3.4rem);
+}
+
+.board-cell img {
+  max-width: 100%;
+  max-height: 45%;
+  object-fit: contain;
 }
 
 .cell-label {
-  font-size: 1.35rem;
+  font-size: clamp(0.7rem, 2.2vw, 1.35rem);
   font-weight: 700;
   text-align: center;
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 /* Clave de color de Fitzgerald */
@@ -334,13 +351,17 @@ body {
 .keyboard-container {
   flex: 1;
   display: flex;
+  min-width: 0;
+  min-height: 0;
 }
 
 .keyboard-wrapper {
   flex: 1;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: clamp(4px, 1vh, 10px);
 }
 
 .kb-top-actions,
@@ -355,19 +376,19 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-height: 50vh;
+  min-height: 0;
+  gap: clamp(3px, 0.8vh, 8px);
 }
 
 .kb-row {
-  height: 25%;
+  min-height: 0;
 }
 
 .kb-buffer-banner {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 58px;
+  min-height: 58px;
+  gap: clamp(6px, 1vw, 12px);
 }
 
 .kb-phase-badge {
@@ -375,7 +396,7 @@ body {
   color: var(--badge-text);
   border: 2px solid var(--badge-border);
   border-radius: 10px;
-  padding: 8px 14px;
+  padding: 6px clamp(8px, 1.5vw, 14px);
   font-weight: 700;
   font-size: 1rem;
   white-space: nowrap;
@@ -383,7 +404,8 @@ body {
 
 .kb-buffer-box {
   flex: 2;
-  height: 100%;
+  min-width: 0;
+  min-height: 50px;
   background: var(--surface-elevated);
   color: var(--text);
   border: 2px solid var(--border);
@@ -391,7 +413,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.8rem;
+  font-size: clamp(1.1rem, 3vw, 1.8rem);
   font-weight: 700;
 }
 
@@ -403,13 +425,17 @@ body {
 
 .kb-btn {
   flex: 1;
+  min-width: 0;
+  min-height: 0;
   background: var(--surface);
   color: var(--text);
   border: 3px solid var(--border);
   border-radius: 12px;
-  font-size: 1.4rem;
+  padding: clamp(2px, 0.6vw, 8px);
+  font-size: clamp(0.65rem, 2.8vw, 1.4rem);
   font-weight: 700;
   cursor: pointer;
+  overflow-wrap: anywhere;
 }
 
 .kb-sug-btn {
@@ -433,8 +459,9 @@ body {
 .kb-scan-row {
   flex: 1;
   display: flex;
-  gap: 8px;
-  padding: 6px;
+  min-height: 0;
+  gap: clamp(2px, 0.8vw, 8px);
+  padding: clamp(2px, 0.6vw, 6px);
   border-radius: 14px;
   border: 3px solid transparent;
   transition:
@@ -516,7 +543,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: clamp(8px, 2vw, 20px);
   z-index: 50;
 }
 
@@ -525,10 +552,11 @@ body {
   color: var(--text);
   border: 2px solid var(--border);
   border-radius: 20px;
-  padding: 28px;
+  padding: clamp(16px, 3vw, 28px);
   max-width: 720px;
   width: 100%;
   max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
 }
 
@@ -626,6 +654,7 @@ body {
 /* Editor de tableros */
 .editor-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 16px;
@@ -634,6 +663,7 @@ body {
 
 .editor-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -647,6 +677,16 @@ body {
   gap: 12px;
 }
 
+.editor-card {
+  max-width: 1200px;
+}
+
+.editor-title-group.cell-fields {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
 .editor-cell-item {
   display: flex;
   gap: 12px;
@@ -658,6 +698,7 @@ body {
 }
 
 .cell-preview {
+  flex: 0 0 90px;
   width: 90px;
   height: 80px;
   background: var(--surface);
@@ -674,16 +715,191 @@ body {
 
 .cell-fields {
   flex: 1;
+  min-width: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
 .cell-fields input,
 .cell-fields select {
+  min-width: 0;
+  width: 100%;
   background: var(--input-bg);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 8px;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .top-bar {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .sentence-display {
+    min-height: 52px;
+    padding: 0 12px;
+  }
+
+  .toolbar-buttons {
+    height: 44px;
+    justify-content: flex-end;
+  }
+
+  .theme-switch-control {
+    padding: 0 8px;
+  }
+
+  .theme-switch-label {
+    min-width: 38px;
+    font-size: 0.85rem;
+  }
+
+  .theme-switch-slider {
+    width: 42px;
+    height: 24px;
+  }
+
+  .theme-switch-slider::after {
+    width: 18px;
+    height: 18px;
+  }
+
+  .theme-switch-input:checked + .theme-switch-slider::after {
+    transform: translateX(18px);
+  }
+
+  .toolbar-menu-toggle {
+    min-width: 80px;
+    padding: 0 10px;
+  }
+
+  .toolbar-menu-panel {
+    min-width: min(220px, calc(100vw - 16px));
+    max-width: calc(100vw - 16px);
+  }
+
+  .switch-mode-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin: 14px 0;
+  }
+
+  .mode-option {
+    padding: 14px;
+  }
+
+  .editor-header {
+    align-items: stretch;
+  }
+
+  .editor-actions {
+    display: grid;
+    flex: 1 1 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .editor-actions .primary-btn {
+    grid-column: 1 / -1;
+  }
+
+  .editor-cell-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cell-preview {
+    width: 100%;
+    height: auto;
+    min-height: 64px;
+    flex-basis: auto;
+  }
+
+  .cell-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 380px) {
+  .cell-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kb-phase-badge {
+    font-size: 0.8rem;
+    padding: 6px;
+  }
+
+  .kb-exit-btn {
+    max-width: 76px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  body {
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .top-bar {
+    display: grid;
+    flex: 0 0 48px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .sentence-display {
+    padding: 0 10px;
+    font-size: clamp(1rem, 3vh, 1.4rem);
+  }
+
+  .toolbar-buttons {
+    height: 48px;
+  }
+
+  .theme-switch-control,
+  .toolbar-menu-toggle {
+    min-height: 44px;
+  }
+
+  .cell-emoji {
+    font-size: clamp(0.9rem, 6vh, 2rem);
+  }
+
+  .cell-label {
+    font-size: clamp(0.65rem, 2.2vh, 0.9rem);
+  }
+
+  .kb-buffer-banner {
+    min-height: 38px;
+  }
+
+  .kb-buffer-box {
+    min-height: 36px;
+    font-size: clamp(0.9rem, 3vh, 1.2rem);
+  }
+
+  .kb-phase-badge {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+  }
+
+  .kb-btn {
+    font-size: clamp(0.6rem, 2.4vh, 0.9rem);
+  }
+
+  .modal-card {
+    max-height: 96vh;
+    max-height: 96dvh;
+  }
 }
